@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Great Meme Reset - Global</title>
+<style>
+body {
+    margin:0; padding:20px;
+    font-family: Arial, sans-serif;
+    text-align:center;
+    color:#00ffcc;
+    background: linear-gradient(120deg,#001f33,#002b55,#550055);
+    background-size: 300% 300%;
+    animation: gradientMove 15s ease infinite;
+}
+@keyframes gradientMove {
+    0% { background-position:0% 50%; }
+    50% { background-position:100% 50%; }
+    100% { background-position:0% 50%; }
+}
+h1,h2,h3{margin-bottom:20px; text-shadow:0 0 10px #00ffee;}
+#countdown{font-size:2rem; margin-bottom:20px; font-weight:bold; text-shadow:0 0 10px #00ffcc;}
+.timezone-box {
+    margin:10px; padding:10px;
+    width:250px; border-radius:10px;
+    background: rgba(0,0,0,0.35);
+    border:2px solid #00ffaa;
+    box-shadow:0 0 10px #00ffaa;
+    font-size:1.1rem;
+}
+#us-times, #eu-times{
+    display:flex; flex-wrap:wrap; justify-content:center;
+}
+#alert{
+    display:none; padding:20px; margin:20px auto; max-width:800px; 
+    border-radius:12px; font-weight:bold; font-size:1.2rem; text-align:left;
+    text-shadow:0 0 5px #000;
+}
+</style>
+</head>
+<body>
+
+<h1>⏳ Contagem para o The Great Meme Reset</h1>
+<div id="countdown">Carregando...</div>
+
+<h2>🕒 Horário Brasil</h2>
+<div class="timezone-box" style="background:#004400; color:#00ff88;">🇧🇷 <span id="br"></span></div>
+
+<h2>🇺🇸 Horários EUA</h2>
+<div id="us-times"></div>
+
+<h2>🌍 Horários Europa</h2>
+<div id="eu-times"></div>
+
+<div id="alert"></div>
+
+<script>
+// =================== CONFIG ===================
+const resetDate = new Date("2026-01-01T00:00:00");
+
+const usaTimeZones = {
+    "Eastern": "America/New_York",
+    "Central": "America/Chicago",
+    "Mountain": "America/Denver",
+    "Pacific": "America/Los_Angeles",
+    "Alaska": "America/Anchorage",
+    "Hawaii": "Pacific/Honolulu"
+};
+
+const europeCountries = {
+    "Portugal": "Europe/Lisbon","Reino Unido": "Europe/London","Irlanda": "Europe/Dublin",
+    "Espanha": "Europe/Madrid","França": "Europe/Paris","Alemanha": "Europe/Berlin",
+    "Bélgica": "Europe/Brussels","Países Baixos": "Europe/Amsterdam","Luxemburgo": "Europe/Luxembourg",
+    "Suíça": "Europe/Zurich","Itália": "Europe/Rome","Polônia": "Europe/Warsaw",
+    "República Tcheca": "Europe/Prague","Áustria": "Europe/Vienna","Hungria": "Europe/Budapest",
+    "Eslováquia": "Europe/Bratislava","Eslovênia": "Europe/Ljubljana","Croácia": "Europe/Zagreb",
+    "Bósnia e Herzegovina": "Europe/Sarajevo","Sérvia": "Europe/Belgrade","Montenegro": "Europe/Podgorica",
+    "Albânia": "Europe/Tirane","Macedônia do Norte": "Europe/Skopje","Grécia": "Europe/Athens",
+    "Bulgária": "Europe/Sofia","Romênia": "Europe/Bucharest","Estônia": "Europe/Tallinn",
+    "Letônia": "Europe/Riga","Lituânia": "Europe/Vilnius","Finlândia": "Europe/Helsinki",
+    "Islândia": "Atlantic/Reykjavik","Noruega": "Europe/Oslo","Suécia": "Europe/Stockholm",
+    "Dinamarca": "Europe/Copenhagen","Malta": "Europe/Malta","Chipre": "Europe/Nicosia"
+};
+
+// =================== FUNÇÕES ===================
+function updateCountdown(){
+    const now = new Date();
+    let diff = resetDate - now;
+    if(diff<=0){
+        document.getElementById("countdown").textContent = "🚨 THE GREAT MEME RESET CHEGOU! 🚨";
+        showAlertEnhanced();
+        return;
+    }
+    const days = Math.floor(diff/(1000*60*60*24));
+    const hours = Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+    const minutes = Math.floor((diff%(1000*60*60))/(1000*60));
+    const seconds = Math.floor((diff%(1000*60))/1000);
+    document.getElementById("countdown").textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+}
+
+function updateTimes(){
+    const now = new Date();
+    const options = {hour:"2-digit", minute:"2-digit", second:"2-digit"};
+
+    // Brasil
+    document.getElementById("br").textContent = now.toLocaleTimeString("pt-BR",{...options, timeZone:"America/Sao_Paulo"});
+
+    // EUA
+    const usContainer = document.getElementById("us-times");
+    usContainer.innerHTML = "";
+    for(const [name, tz] of Object.entries(usaTimeZones)){
+        const timeStr = now.toLocaleTimeString("en-US",{...options, timeZone: tz});
+        const diff = resetDate - new Date(now.toLocaleString("en-US",{timeZone: tz}));
+        const remaining = formatDiff(diff);
+        const div = document.createElement("div");
+        div.className = "timezone-box";
+        div.style.background="#000044"; div.style.color="#00ffff";
+        div.textContent = `🇺🇸 ${name}: ${timeStr} | Time left: ${remaining}`;
+        usContainer.appendChild(div);
+    }
+
+    // Europa
+    const euContainer = document.getElementById("eu-times");
+    euContainer.innerHTML = "";
+    for(const [country, tz] of Object.entries(europeCountries)){
+        const timeStr = now.toLocaleTimeString("pt-BR",{...options, timeZone: tz});
+        const diff = resetDate - new Date(now.toLocaleString("pt-BR",{timeZone: tz}));
+        const remaining = formatDiff(diff);
+        const div = document.createElement("div");
+        div.className = "timezone-box";
+        div.style.background="#220000"; div.style.color="#ffcc00";
+        div.textContent = `🇪🇺 ${country}: ${timeStr} | Time left: ${remaining}`;
+        euContainer.appendChild(div);
+    }
+}
+
+function formatDiff(diff){
+    if(diff<=0) return "RESET CHEGOU!";
+    const days = Math.floor(diff/(1000*60*60*24));
+    const hours = Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+    const minutes = Math.floor((diff%(1000*60*60))/(1000*60));
+    const seconds = Math.floor((diff%(1000*60))/1000);
+    return `${days}d ${hours}h ${minutes}m ${seconds}s`;
+}
+
+// Alerta piscando e com som
+function showAlertEnhanced(){
+    const alertBox = document.getElementById("alert");
+    alertBox.style.display="block";
+    alertBox.innerHTML=
+`🇵🇹 Atenção, a partir de agora, como chegou o grande dia do The Great Meme Reset, peço que PARE de fazer repost de brainrots e memes a partir de 2023. Se for memes de 2022 ou mais antigos, pode repostar, menos os de 2023.<br><br>
+🇺🇸 Attention, as the great day of The Great Meme Reset has arrived, please STOP reposting brainrots and memes from 2023 onwards. Memes from 2022 or older are allowed.<br><br>
+🇩🇪 Achtung, ab jetzt, da der große Tag des The Great Meme Reset erreicht ist, bitte KEINE Reposts von Brainrots und Memes ab 2023. Memes von 2022 oder älter sind erlaubt.<br><br>
+🇪🇸 Atención, a partir de ahora, como ha llegado el gran día del The Great Meme Reset, por favor DETÉNGASE de repostear brainrots y memes a partir de 2023. Memes de 2022 o anteriores están permitidos.`;
+
+    // Piscar
+    let visible = true;
+    setInterval(()=>{
+        alertBox.style.opacity = visible ? "1" : "0.4";
+        visible = !visible;
+    },500);
+
+    // Som
+    const audio = new Audio("https://www.soundjay.com/buttons/sounds/beep-07.mp3");
+    audio.play();
+}
+
+// =================== LOOP ===================
+updateCountdown();
+updateTimes();
+setInterval(()=>{
+    updateCountdown();
+    updateTimes();
+},1000);
+</script>
+
+</body>
+</html>
+
